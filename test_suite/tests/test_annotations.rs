@@ -3420,6 +3420,32 @@ mod flatten {
             use super::*;
 
             #[test]
+            fn skipped_flatten() {
+                #[derive(Serialize)]
+                #[serde(tag = "type")]
+                enum Data {
+                    A {
+                        #[serde(flatten, skip_serializing)]
+                        _rest: BTreeMap<String, i32>,
+                    },
+                }
+
+                let data = Data::A {
+                    _rest: BTreeMap::from([("ignored".into(), 1)]),
+                };
+
+                assert_ser_tokens(
+                    &data,
+                    &[
+                        Token::Map { len: None },
+                        Token::Str("type"),
+                        Token::Str("A"),
+                        Token::MapEnd,
+                    ],
+                );
+            }
+
+            #[test]
             fn structs() {
                 #[derive(Debug, PartialEq, Serialize, Deserialize)]
                 struct Flatten {
